@@ -1,20 +1,20 @@
 # Cube App SDK
 
-The next SDK major (2) connects browser and React applications directly to Rust controller major 6. Identity,
-occupancies, read-only app storage and hardware operations are mandatory. The controller absorbed the Node
-`cube-app-service` gateway, which has been removed from this repo along with its mock UI; SDK 1 users keep the last
-published `@variocube/cube-app-service` 1.x.
+SDK major 2 connects browser and React applications directly to Rust controller major 6. Identity, occupancies,
+read-only app storage and hardware operations are mandatory. The controller absorbed the Node `cube-app-service`
+gateway, which has been removed from this repo along with its mock UI; SDK 1 users keep the last published
+`@variocube/cube-app-service` 1.x, which is deprecated on npm.
 
-This branch implements the browser part of [controller-rs stage 3](https://github.com/variocube/controller-rs/issues/5).
-It is unreleased and depends on the coordinated controller and kiosk changes. Package versions stay `0.0.0` until
-release stamping. See [provenance and validation](docs/controller-6.md).
+SDK 2 implements the browser part of [controller-rs stage 3](https://github.com/variocube/controller-rs/issues/5). It
+requires Rust controller major 6 and a kiosk that opens the controller's launch ticket (see below). See
+[provenance and validation](docs/controller-6.md).
 
 ## Authentication before application startup
 
-Kiosk obtains a short-lived, single-use grant through the controller's Unix socket. The server resolves the installed
-app and configured app URL. The grant wraps the original fragment; reusable credentials never enter query parameters.
-Call `bootstrapSession` before importing the router, analytics or application modules. It synchronously restores
-clean history, exchanges the grant, and keeps the local API credential in memory.
+The kiosk opens a one-use launch ticket from the controller, which redirects it to the configured app URL with a
+short-lived, single-use grant in the fragment. The grant wraps the original fragment; reusable credentials never enter
+query parameters. Call `bootstrapSession` before importing the router, analytics or application modules. It
+synchronously restores clean history, exchanges the grant, and keeps the local API credential in memory.
 
 ```typescript
 import {bootstrapSession} from "@variocube/cube-app-sdk";
